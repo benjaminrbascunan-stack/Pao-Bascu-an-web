@@ -586,7 +586,7 @@ const DATOS = {
 
     {
       tipo: "video", id: "kraft-real-mayo", titulo: "kraft real mayo",
-      archivo: "videos/kraft-real-mayo.mp4", src: "videos/kraft-real-mayo-mini.jpg", poster: "videos/kraft-real-mayo-poster.jpg",
+      archivo: "videos/kraft-real-mayo.mp4", src: "videos/kraft-real-mayo-mini.jpg?v=2", poster: "videos/kraft-real-mayo-poster.jpg?v=2",
     },
     {
       tipo: "video", id: "kraft-mayo-deli", titulo: "kraft mayo deli",
@@ -740,7 +740,7 @@ function mostrarProyecto(slug) {
     video.preload = "metadata";
     video.poster = t.poster || "";
     video.src = t.archivo;
-    video.title = t.titulo || "video";
+    video.setAttribute("aria-label", t.titulo || "video");
     marco.appendChild(video);
     detalle.appendChild(marco);
   } else if (t.tipo === "galeria") {
