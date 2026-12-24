@@ -206,7 +206,8 @@
     padding-top: 56.25%;
     background: #111;
   }
-  .video-marco iframe {
+  .video-marco iframe,
+  .video-marco video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -542,7 +543,7 @@ const DATOS = {
 
   /* ---------- TRABAJOS (el mosaico) ----------
      ✏️ EDITA AQUÍ: cada trabajo es un bloque { ... }.
-     copia y pega bloques para agregar más. hay 3 tipos:
+     copia y pega bloques para agregar más. hay 5 tipos:
 
      FOTO:
        { tipo: "foto", src: "fotos/nombre.jpg", titulo: "nombre del proyecto" }
@@ -550,6 +551,12 @@ const DATOS = {
      VIDEO DE VIMEO (usa solo el número del video, ej: vimeo.com/123456789).
      la miniatura y el título se traen solos desde vimeo:
        { tipo: "vimeo", id: "123456789", titulo: "nombre del proyecto" }
+
+     VIDEO PROPIO (archivo mp4 en la carpeta videos/, máximo 100 mb. "src" es
+     la miniatura cuadrada y "poster" la imagen antes de darle play):
+       { tipo: "video", id: "slug-unico", archivo: "videos/nombre.mp4",
+         src: "videos/nombre-mini.jpg", poster: "videos/nombre-poster.jpg",
+         titulo: "nombre del proyecto" }
 
      GALERÍA (varias fotos de un mismo proyecto, ej: un trabajo de behance.
      la miniatura de la grilla usa "src"; al hacer click se abren todas
@@ -575,6 +582,19 @@ const DATOS = {
         "fotos/colun-postres-07.jpg", "fotos/colun-postres-08.jpg",
         "fotos/colun-postres-09.jpg", "fotos/colun-postres-10.jpg",
       ],
+    },
+
+    {
+      tipo: "video", id: "kraft-real-mayo", titulo: "kraft real mayo",
+      archivo: "videos/kraft-real-mayo.mp4", src: "videos/kraft-real-mayo-mini.jpg", poster: "videos/kraft-real-mayo-poster.jpg",
+    },
+    {
+      tipo: "video", id: "kraft-mayo-deli", titulo: "kraft mayo deli",
+      archivo: "videos/kraft-mayo-deli.mp4", src: "videos/kraft-mayo-deli-mini.jpg", poster: "videos/kraft-mayo-deli-poster.jpg",
+    },
+    {
+      tipo: "video", id: "kraft-el-mejor-sabor", titulo: "kraft - el mejor sabor",
+      archivo: "videos/kraft-el-mejor-sabor.mp4", src: "videos/kraft-el-mejor-sabor-mini.jpg", poster: "videos/kraft-el-mejor-sabor-poster.jpg",
     },
 
     // fotos y videos intercalados. los 4 videos de vimeo con restricción de
@@ -673,7 +693,9 @@ function mostrarVista() {
   document.body.classList.toggle("vista-trabajo-activa", destino === "trabajo");
   document.body.classList.remove("vista-proyecto-activa");
   // saca el iframe/imagen del proyecto para que un video no siga sonando de fondo
-  document.getElementById("proyectoDetalle").innerHTML = "";
+  const detalle = document.getElementById("proyectoDetalle");
+  detalle.querySelectorAll("video").forEach(v => v.pause());
+  detalle.innerHTML = "";
   menu.querySelectorAll("a").forEach(a =>
     a.classList.toggle("activo", a.getAttribute("href") === "#" + destino)
   );
@@ -682,7 +704,7 @@ function mostrarVista() {
 window.addEventListener("hashchange", mostrarVista);
 
 /* ---------- vista de proyecto individual ---------- */
-const TIPOS_CLICABLES = ["foto", "vimeo", "galeria"];
+const TIPOS_CLICABLES = ["foto", "vimeo", "video", "galeria"];
 
 function mostrarProyecto(slug) {
   const indice = DATOS.trabajos.findIndex((t, i) => crearSlug(t, i) === slug);
@@ -708,6 +730,18 @@ function mostrarProyecto(slug) {
     iframe.allow = "autoplay; fullscreen; picture-in-picture";
     iframe.title = t.titulo || "video";
     marco.appendChild(iframe);
+    detalle.appendChild(marco);
+  } else if (t.tipo === "video") {
+    const marco = document.createElement("div");
+    marco.className = "video-marco";
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.poster = t.poster || "";
+    video.src = t.archivo;
+    video.title = t.titulo || "video";
+    marco.appendChild(video);
     detalle.appendChild(marco);
   } else if (t.tipo === "galeria") {
     (t.imgs || []).forEach(src => {
@@ -816,7 +850,7 @@ DATOS.trabajos.forEach((t, i) => {
   const marco = document.createElement("div");
   marco.className = "marco";
 
-  if (t.tipo === "foto" || t.tipo === "galeria") {
+  if (t.tipo === "foto" || t.tipo === "video" || t.tipo === "galeria") {
     const img = document.createElement("img");
     img.src = t.src;
     img.alt = t.titulo || "";
